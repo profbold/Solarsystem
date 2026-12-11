@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Solar System and Kepler’s laws</title>
+<meta name="claude:search" content="Interactive presentation for middle-school students on the Solar System and Kepler’s three laws, made for an interactive whiteboard. Students flip through slides with a clickable planet map, simulations of elliptical orbits, equal areas and orbital periods, multiple-choice and true/false quizzes and a final team challenge. Dark space theme with planet photos and links to videos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* VOICE: clear, lively classroom lesson, short sentences and large type for the whiteboard
+   IDEA: a tabletop orrery: each slide is a window on the sky with tools to touch
+   PICTURE: real planet photos, orbits that truly move according to Kepler
+   COLOUR and TYPE: deep night blue, Sun gold as accent, cyan for orbits; Sora + Nunito
+   LAYOUT: full-screen slides scrolling sideways, text on the left and a large tool on the right */
+:root{color-scheme:dark;--bg:#0a0f24;--bg2:#121a3a;--card:#18224a;--line:#2b3870;--ink:#eef1ff;--soft:#b8c1e6;--sun:#ffb43a;--cy:#5fd3e6;--ok:#58d68d;--ko:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,1.35vw,24px)/1.5 Nunito,Verdana,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Sora,Trebuchet MS,sans-serif;line-height:1.08;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(36px,5.2vw,84px)}h2{font-size:clamp(28px,3.2vw,54px)}h3{font-size:clamp(20px,1.7vw,30px)}
+p{margin:0 0 .7em}a{color:var(--cy)}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:.45em .9em;min-height:44px}
+button:hover{border-color:var(--cy)}button[aria-pressed=true]{border-color:var(--sun);background:#ffb43a26}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.deck{display:flex;height:calc(100% - 64px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,3.2vw,56px) clamp(16px,5vw,90px);position:relative;background:radial-gradient(ellipse at 80% 10%,#1a2456 0%,var(--bg) 60%)}
+.stars{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff 50%,transparent),radial-gradient(1px 1px at 33% 75%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 58% 14%,#cfe 50%,transparent),radial-gradient(1px 1px at 72% 62%,#fff 50%,transparent),radial-gradient(1px 1px at 88% 33%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fec 50%,transparent),radial-gradient(1px 1px at 47% 44%,#fff 50%,transparent),radial-gradient(1px 1px at 93% 85%,#fff 50%,transparent)}
+.in{position:relative;max-width:1500px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+.eyebrow{color:var(--sun);font-weight:800;font-size:.85em;margin-bottom:.4em}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,3vw,48px);align-items:center;flex:1}
+.lead{font-size:1.15em;color:var(--soft)}
+.soft{color:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:.6em 0}
+.fact{background:var(--card);border-radius:16px;padding:.7em .9em}
+.fact b{display:block;font-family:Sora,sans-serif;font-size:1.5em;color:var(--sun);white-space:nowrap}
+.box{background:var(--card);border-radius:20px;padding:1em 1.2em}
+.fig{position:relative;min-height:320px;height:100%;max-height:72vh}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ph{position:relative;margin:0;border-radius:24px;overflow:hidden;aspect-ratio:1/1;max-height:62vh;width:min(100%,62vh);justify-self:center;display:grid;place-items:center}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:.4em .8em;font-size:13px;background:#0a0f24cc}
+.more{margin-top:auto;padding-top:.8em;font-size:.85em;color:var(--soft)}
+.more a{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:.15em .7em;font-size:.85em;white-space:nowrap}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px;height:52vh}.ph{max-height:42vh;width:min(100%,42vh)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.bar{height:64px;display:flex;align-items:center;gap:10px;padding:0 clamp(10px,2vw,28px);background:#070b1c;border-top:1px solid var(--line)}
+.bar .sec{flex:1;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .num{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.prog{position:fixed;left:0;bottom:64px;height:4px;background:var(--sun);transition:width .3s}
+.pl{border-radius:50%;flex:none;position:relative}
+.sunball{width:min(100%,60vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6c8 0%,#ffd45a 25%,#ff9a1f 60%,#d9480f 100%);box-shadow:0 0 80px 20px #ff9a1f66}
+</style>
+<div class="deck" id="deck">
+
+<!-- 1 COPERTINA -->
+<section class="slide" data-sec="Introduzione"><div class="stars"></div>
+<style>
+.cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;height:100%}
+.orrery{position:relative;aspect-ratio:1;width:min(100%,70vh);justify-self:center}
+.orrery .o{position:absolute;border:1px dashed #5fd3e655;border-radius:50%;left:50%;top:50%;translate:-50% -50%;animation:spin linear infinite}
+.orrery .o i{position:absolute;top:-9px;left:50%;width:18px;height:18px;border-radius:50%;translate:-50% 0}
+.orrery .c{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6c8,#ffd45a 30%,#ff9a1f 70%,#d9480f);box-shadow:0 0 60px 10px #ff9a1f66}
+@keyframes spin{to{rotate:360deg}}
+@media (max-width:820px){.cover{grid-template-columns:minmax(0,1fr)}.orrery{width:min(100%,38vh)}}
+</style>
+<div class="in"><div class="cover">
+<div>
+<p class="eyebrow">Science · Year 9 / Grade 8</p>
+<h1>The Solar System and Kepler’s laws</h1>
+<p class="lead">A journey from the Sun to Neptune, and the discovery of the three rules that govern the motion of every planet.</p>
+<p class="soft">Use the ← → arrow keys or the buttons at the bottom. The tools on the slides can be touched and moved.</p>
+<p class="pill">Prof. Boldrini</p>
+</div>
+<div class="orrery" aria-label="Planets orbiting the Sun">
+<div class="c"></div>
+<div class="o" style="width:36%;height:36%;animation-duration:6s"><i style="background:#b9b2a8"></i></div>
+<div class="o" style="width:52%;height:52%;animation-duration:11s"><i style="background:#e8c27a"></i></div>
+<div class="o" style="width:68%;height:68%;animation-duration:18s"><i style="background:#3f8fe0"></i></div>
+<div class="o" style="width:84%;height:84%;animation-duration:34s"><i style="background:#d2603a"></i></div>
+<div class="o" style="width:99%;height:99%;animation-duration:70s"><i style="background:#d9b38c;width:26px;height:26px;top:-13px"></i></div>
+</div>
+</div></div></section>
+
+<!-- 2 COS'È -->
+<section class="slide" data-sec="1 · The Solar System"><div class="stars"></div><div class="in">
+<p class="eyebrow">1 · The Solar System</p>
+<h2>What is the Solar System?</h2>
+<div class="two">
+<div>
+<p class="lead">It is the set of all the bodies held together by the <b>Sun’s gravity</b>.</p>
+<p>It includes the Sun, <b>8 planets</b> and their moons, dwarf planets, asteroids and comets, plus gas and dust.</p>
+<p>It formed about <b>4.6 billion years ago</b> when a huge cloud of gas and dust collapsed: the Sun was born at the centre, and the planets formed around it from the leftover material.</p>
+<div class="facts">
+<div class="fact"><b>99.8%</b>of all the mass is in the Sun</div>
+<div class="fact"><b>8</b>planets, from Mercury to Neptune</div>
+<div class="fact"><b>150 million km</b>Earth–Sun distance = 1 AU</div>
+</div>
+</div>
+<figure class="ph" style="aspect-ratio:16/9;width:100%;max-height:60vh;background:#000">
+<div style="display:flex;align-items:center;gap:2.2%;width:92%">
+<div class="pl" style="width:30%;aspect-ratio:1;margin-left:-22%;background:radial-gradient(circle at 70% 45%,#ffe08a,#ff9a1f 55%,#d9480f)"></div>
+<div class="pl" style="width:1.6%;aspect-ratio:1;background:#b9b2a8"></div>
+<div class="pl" style="width:3.4%;aspect-ratio:1;background:#e8c27a"></div>
+<div class="pl" style="width:3.6%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,#8fd0ff,#2a6fc9 60%,#173f80)"></div>
+<div class="pl" style="width:2.2%;aspect-ratio:1;background:#d2603a"></div>
+<div class="pl" style="width:16%;aspect-ratio:1;background:repeating-linear-gradient(0deg,#d9b38c 0 8%,#b07a52 8% 14%,#e8d2b0 14% 22%)"></div>
+<div class="pl" style="width:13%;aspect-ratio:1;background:repeating-linear-gradient(0deg,#e8d29a 0 10%,#c9ad72 10% 18%);box-shadow:0 0 0 6px #050816,0 0 0 10px #cdb88a99"></div>
+<div class="pl" style="width:6.5%;aspect-ratio:1;background:#9fe0e6"></div>
+<div class="pl" style="width:6.3%;aspect-ratio:1;background:#3d6be0"></div>
+</div>
+<img src="img/sistema.jpg" alt="The Sun and the eight planets in a photo montage" style="object-fit:contain" onerror="this.remove()">
+<figcaption>Montage of NASA photos: sizes are to scale, distances are not. Source: Wikimedia Commons.</figcaption>
+</figure>
+</div>
+<p class="more">Video: <a href="https://www.eso.org/public/videos/solar-system-orbits-HEU/" target="_blank" rel="noopener">orbits of the Solar System (ESO)</a> · <a href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener">NASA Eyes: the Solar System in 3D</a></p>
+</div></section>
+
+<!-- 3 IL SOLE -->
+<section class="slide" data-sec="1 · The Solar System"><div class="stars"></div><div class="in">
+<p class="eyebrow">1 · The Solar System</p>
+<h2>The Sun, our star</h2>
+<div class="two">
+<div>
+<p class="lead">The Sun is a <b>star</b>: a huge ball of extremely hot gas that produces light and heat.</p>
+<p>In its core, <b>nuclear fusion</b> takes place: hydrogen nuclei join to form helium, releasing an enormous amount of energy.</p>
+<div class="facts">
+<div class="fact"><b>≈ 5,500 °C</b>at the surface</div>
+<div class="fact"><b>≈ 15 million °C</b>in the core</div>
+<div class="fact"><b>8 min 20 s</b>for its light to reach Earth</div>
+<div class="fact"><b>109</b>Earths in a row to span its diameter</div>
+</div>
+</div>
+<figure class="ph" style="background:#050816"><div class="sunball"></div>
+<img src="img/sole.jpg" alt="The Sun photographed by a satellite" onerror="this.remove()"></figure>
+</div>
+</div></section>
+
+<!-- 4 ESPLORA I PIANETI -->
+<section class="slide" data-sec="1 · The Solar System"><div class="stars"></div>
+<style>
+.map{display:flex;align-items:center;gap:clamp(6px,1.2vw,18px);flex-wrap:wrap;justify-content:center;padding:.5em 0 1em}
+.map button{background:none;border:2px solid transparent;border-radius:16px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.8em}
+.map button[aria-pressed=true]{border-color:var(--sun);background:#ffb43a1a}
+.card{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;background:var(--card);border-radius:24px;padding:1.1em 1.3em;flex:1;align-items:center}
+.card .big{width:100%;aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:20px;overflow:hidden;background:#050816}
+.card .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25em 1em;margin:0 0 .6em}
+.card dt{color:var(--soft)}.card dd{margin:0;font-weight:700}
+@media (max-width:820px){.card{grid-template-columns:minmax(0,1fr)}.card .big{max-width:200px}}
+</style>
+<div class="in">
+<p class="eyebrow">1 · The Solar System</p>
+<h2>Explore the eight planets</h2>
+<p class="soft">Tap a planet to open its fact file.</p>
+<div class="map" id="map"></div>
+<div class="card" id="pcard" aria-live="polite"></div>
+</div></section>
+
+<!-- 5 FAMIGLIE -->
+<section class="slide" data-sec="1 · The Solar System"><div class="stars"></div>
+<style>
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;flex:1;align-content:center}
+.fam .box h3{color:var(--sun)}
+@media (max-width:900px){.fam{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in">
+<p class="eyebrow">1 · The Solar System</p>
+<h2>Rocky planets, giants and small bodies</h2>
+<div class="fam">
+<div class="box"><h3>Rocky planets</h3><p class="soft">Mercury, Venus, Earth, Mars</p><p>Close to the Sun and small, with a solid surface of rock and metal. They have few moons or none.</p></div>
+<div class="box"><h3>Giant planets</h3><p class="soft">Jupiter, Saturn (gas giants) · Uranus, Neptune (ice giants)</p><p>Far from the Sun and huge, made mostly of gas and ices. They have no solid surface to stand on, they have rings and many moons.</p></div>
+<div class="box"><h3>Small bodies</h3><p class="soft">Asteroids, comets, dwarf planets</p><p>The <b>asteroid belt</b> lies between Mars and Jupiter. Beyond Neptune is the <b>Kuiper belt</b>, home of Pluto, a dwarf planet since 2006. <b>Comets</b> are lumps of ice and dust: near the Sun they grow a coma and a tail.</p></div>
+</div>
+<p class="more">Find out more: <a href="https://science.nasa.gov/solar-system/" target="_blank" rel="noopener">official NASA facts and photos</a></p>
+</div></section>
+
+<!-- 6 QUIZ 1 -->
+<section class="slide" data-sec="1 · Check"><div class="stars"></div>
+<style>
+.quiz{flex:1;display:flex;flex-direction:column;gap:14px}
+.qq{font-family:Sora,sans-serif;font-size:1.35em;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{text-align:left;padding:.7em 1em;font-size:1.05em}
+.opts button.ok{border-color:var(--ok);background:#58d68d26}
+.opts button.ko{border-color:var(--ko);background:#ff6b6b26}
+.why{min-height:3em;color:var(--soft)}
+.qbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.qbar .sc{margin-left:auto;font-weight:800;color:var(--sun)}
+@media (max-width:700px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in">
+<p class="eyebrow">Check · section 1</p>
+<h2>Quiz: the Solar System</h2>
+<div class="quiz" data-quiz="q1"></div>
+</div></section>
+
+<!-- 7 GIOCO ORDINE -->
+<section class="slide" data-sec="1 · Check"><div class="stars"></div>
+<style>
+.track{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:110px;background:var(--bg2);border:2px dashed var(--line);border-radius:20px;padding:12px}
+.track .sun{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6c8,#ffd45a 30%,#ff9a1f 70%,#d9480f);flex:none}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.chips button{font-size:1.1em;padding:.5em 1.1em}
+.chips button.shake{border-color:var(--ko);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.placed{background:var(--card);border-radius:12px;padding:.4em .8em;font-weight:700;border:2px solid var(--ok)}
+</style>
+<div class="in">
+<p class="eyebrow">Game · section 1</p>
+<h2>Put the planets in order</h2>
+<p class="soft">Tap the planets in order, from the closest to the farthest from the Sun. Every mistake counts!</p>
+<div class="track" id="otrack"><div class="sun" aria-label="Sun"></div></div>
+<div class="chips" id="ochips"></div>
+<div class="row"><span id="omsg" class="lead" aria-live="polite"></span><button id="oreset" style="margin-left:auto">Start again</button></div>
+<p class="more">Memory trick: <b>M</b>y <b>V</b>ery <b>E</b>ducated <b>M</b>other <b>J</b>ust <b>S</b>erved <b>U</b>s <b>N</b>achos (Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune).</p>
+</div></section>
+
+<!-- 8 GEO VS ELIO -->
+<section class="slide" data-sec="2 · From ancient models to Kepler"><div class="stars"></div><div class="in">
+<p class="eyebrow">2 · From ancient models to Kepler</p>
+<h2>Earth at the centre, or the Sun?</h2>
+<div class="two">
+<div>
+<p><b>Geocentric model</b> (Ptolemy, 2nd century AD): Earth stands still at the centre and everything goes around it. To explain some strange planetary motions it needed complicated circles on circles, called <b>epicycles</b>.</p>
+<p><b>Heliocentric model</b> (Copernicus, 1543): the Sun is at the centre and Earth is a planet like the others.</p>
+<p>Watch Mars: seen from Earth, it sometimes seems to <b>go backwards</b> (retrograde motion). With the Sun at the centre the reason is clear: Earth is overtaking it, like a faster car on the motorway.</p>
+<div class="row"><button id="geoBtn" aria-pressed="false">Show the view from Earth</button></div>
+</div>
+<div class="fig"><canvas id="cGeo" aria-label="Orbits of Earth and Mars and the path of Mars seen from Earth"></canvas></div>
+</div>
+</div></section>
+
+<!-- 9 PROTAGONISTI -->
+<section class="slide" data-sec="2 · From ancient models to Kepler"><div class="stars"></div>
+<style>
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;flex:1;align-content:center}
+.tl .box{border-top:5px solid var(--cy)}
+.tl .yr{font-family:Sora,sans-serif;font-size:1.4em;color:var(--sun);font-weight:700}
+.tl .kep{border-top-color:var(--sun);background:#262f63}
+.kph{width:100%;aspect-ratio:4/5;max-height:30vh;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(#2b3870,#18224a);display:grid;place-items:center;margin-bottom:.5em;font-family:Sora,sans-serif;font-size:2.2em;color:var(--sun)}
+.kph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.tl .box{padding:.8em}.tl p{font-size:.9em}
+@media (max-width:1000px){.tl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:600px){.tl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in">
+<p class="eyebrow">2 · From ancient models to Kepler</p>
+<h2>Who changed our view of the sky</h2>
+<div class="tl">
+<div class="box"><div class="kph">CT<img src="img/tolomeo.jpg" alt="Ptolemy in an imaginary 16th-century portrait" onerror="this.remove()"></div><div class="yr">150 AD</div><h3>Ptolemy</h3><p>Geocentric system with epicycles. It lasted almost 1,400 years.</p></div>
+<div class="box"><div class="kph">NC<img src="img/copernico.jpg" alt="Portrait of Nicolaus Copernicus" onerror="this.remove()"></div><div class="yr">1543</div><h3>Copernicus</h3><p>Puts the Sun at the centre, but with perfectly circular orbits.</p></div>
+<div class="box"><div class="kph">TB<img src="img/tycho.jpg" alt="Portrait of Tycho Brahe" onerror="this.remove()"></div><div class="yr">1570–1600</div><h3>Tycho Brahe</h3><p>Without a telescope, he measured planet positions with unprecedented precision.</p></div>
+<div class="box"><div class="kph">GG<img src="img/galileo.jpg" alt="Portrait of Galileo Galilei" onerror="this.remove()"></div><div class="yr">1610</div><h3>Galileo</h3><p>With a telescope he discovered 4 moons of Jupiter and the phases of Venus: evidence for Copernicus.</p></div>
+<div class="box kep"><div class="kph">JK<img src="img/keplero.jpg" alt="1610 portrait traditionally attributed to Kepler: bearded man with a white ruff holding a pair of compasses" onerror="this.remove()"></div><div class="yr">1609 · 1619</div><h3>Kepler</h3><p>Using Tycho’s data, he discovered the three laws of planetary motion.</p></div>
+</div>
+<p class="more">Video: <a href="https://www.youtube.com/results?search_query=Johannes+Kepler+biography+for+kids" target="_blank" rel="noopener">the life of Johannes Kepler (YouTube search)</a></p>
+</div></section>
+
+<!-- 10 QUIZ 2 -->
+<section class="slide" data-sec="2 · Check"><div class="stars"></div><div class="in">
+<p class="eyebrow">Check · section 2</p>
+<h2>True or false?</h2>
+<div class="quiz" data-quiz="q2"></div>
+</div></section>
+
+<!-- 11 PRIMA LEGGE -->
+<section class="slide" data-sec="3 · Kepler’s three laws"><div class="stars"></div>
+<style>
+input[type=range]{width:100%;accent-color:var(--sun);min-height:44px}
+.rd{font-family:Sora,sans-serif;font-size:1.6em;color:var(--sun);font-variant-numeric:tabular-nums}
+</style>
+<div class="in">
+<p class="eyebrow">3 · Kepler’s three laws</p>
+<h2>First law: orbits are ellipses</h2>
+<div class="two">
+<div>
+<p class="lead">Every planet moves along an <b>ellipse</b>, with the Sun at one of its two <b>foci</b>.</p>
+<p>The point closest to the Sun is called <b>perihelion</b>, the farthest <b>aphelion</b>. The flatter the ellipse, the greater its <b>eccentricity</b> (0 = circle).</p>
+<label for="ecc">Eccentricity: <span class="rd" id="eccV">0.20</span></label>
+<input type="range" id="ecc" min="0" max="0.97" step="0.01" value="0.2">
+<div class="row" id="eccP"></div>
+<p id="eccT" class="soft" aria-live="polite"></p>
+<p class="soft" style="font-size:.9em">Lab idea: two pins, a loop of string and a pencil. Keep the string tight and you draw an ellipse; the pins are the foci.</p>
+</div>
+<div class="fig"><canvas id="cEll" aria-label="Ellipse with the Sun at one focus, perihelion and aphelion"></canvas></div>
+</div>
+</div></section>
+
+<!-- 12 SECONDA LEGGE -->
+<section class="slide" data-sec="3 · Kepler’s three laws"><div class="stars"></div>
+<style>.spd{height:16px;background:var(--bg2);border-radius:99px;overflow:hidden}.spd i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--sun));width:50%}</style>
+<div class="in">
+<p class="eyebrow">3 · Kepler’s three laws</p>
+<h2>Second law: equal areas in equal times</h2>
+<div class="two">
+<div>
+<p class="lead">The line joining the Sun to the planet (the <b>radius vector</b>) sweeps out <b>equal areas in equal times</b>.</p>
+<p>Each coloured slice takes the same time and has the same area. Near the Sun the slice is short but wide, so the planet has to move faster: it is <b>fastest at perihelion</b> and slowest at aphelion.</p>
+<p>Planet speed:</p>
+<div class="spd" aria-hidden="true"><i id="spdBar"></i></div>
+<p id="spdT" class="soft" style="margin-top:.4em"></p>
+<div class="row"><span class="soft">Orbit:</span><button data-e2="0.2">slightly flat</button><button data-e2="0.6" aria-pressed="true">flat</button><button data-e2="0.85">very flat</button></div>
+<p class="soft" style="font-size:.9em;margin-top:.6em">Earth travels at about 30.3 km/s at perihelion (early January) and 29.3 km/s at aphelion (early July).</p>
+</div>
+<div class="fig"><canvas id="cArea" aria-label="Orbiting planet sweeping out slices of equal area"></canvas></div>
+</div>
+<p class="more">Video: <a href="https://www.youtube.com/results?search_query=Kepler%27s+three+laws+explained" target="_blank" rel="noopener">Kepler’s three laws explained (YouTube search)</a></p>
+</div></section>
+
+<!-- 13 TERZA LEGGE -->
+<section class="slide" data-sec="3 · Kepler’s three laws"><div class="stars"></div>
+<style>
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.3em .6em;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--soft);font-weight:600}
+td.k{color:var(--sun);font-weight:800}
+.formula{font-family:Sora,sans-serif;font-size:2em;color:var(--sun);text-align:center;margin:.2em 0 .4em}
+</style>
+<div class="in">
+<p class="eyebrow">3 · Kepler’s three laws</p>
+<h2>Third law: farther means slower</h2>
+<div class="two" style="align-items:start">
+<div>
+<p>The <b>square of the orbital period</b> (T) is proportional to the <b>cube of the average distance</b> from the Sun (a). The ratio is the same for every planet.</p>
+<div class="formula">T² / a³ = constant</div>
+<p class="soft">With T in years and a in astronomical units, the constant equals <b>1</b>. Check the last column!</p>
+<div class="box" style="margin-top:.6em">
+<h3>Kepler calculator</h3>
+<label for="aR">Distance from the Sun: <span class="rd" id="aV"></span></label>
+<input type="range" id="aR" min="0" max="1000" value="400">
+<p style="margin:0">Period: <span class="rd" id="tV"></span></p>
+<div class="row" id="aP" style="margin-top:.5em"></div>
+</div>
+</div>
+<div class="scroll"><table><thead><tr><th>Planet</th><th>a (AU)</th><th>T (years)</th><th>T²</th><th>a³</th><th>T²/a³</th></tr></thead><tbody id="kTab"></tbody></table></div>
+</div>
+</div></section>
+
+<!-- 14 GARA -->
+<section class="slide" data-sec="3 · Kepler’s three laws"><div class="stars"></div><div class="in">
+<p class="eyebrow">3 · Kepler’s three laws</p>
+<h2>The planet race</h2>
+<div class="two">
+<div>
+<p class="lead">They all start lined up. Who completes the most laps?</p>
+<p>Each planet moves with its real period. Mercury completes a lap in just 88 days, while Neptune barely moves: it needs almost 165 years. Completed laps are shown in brackets.</p>
+<p class="rd" id="yrs" aria-live="off">0.0 years</p>
+<label for="spR">Speed: <span id="spV"></span></label>
+<input type="range" id="spR" min="0.1" max="10" step="0.1" value="0.5">
+<div class="row"><button id="raceP">Pause</button><button id="raceR">Restart from zero</button></div>
+<p class="soft" style="font-size:.85em;margin-top:.6em">Distances are squeezed to fit everyone on screen; the times are real.</p>
+</div>
+<div class="fig"><canvas id="cRace" aria-label="The eight planets orbiting with their real periods"></canvas></div>
+</div>
+</div></section>
+
+<!-- 15 NEWTON -->
+<section class="slide" data-sec="3 · Kepler’s three laws"><div class="stars"></div><div class="in">
+<p class="eyebrow">3 · Kepler’s three laws</p>
+<h2>Why does it work this way? Newton’s answer</h2>
+<div class="two">
+<div>
+<p class="lead">Kepler had discovered <b>how</b> the planets move. In 1687 Isaac Newton explained <b>why</b>.</p>
+<p><b>Gravity</b> is the force by which all bodies attract each other. It is stronger the more massive the bodies are, and weaker the farther apart they are.</p>
+<p>The same force that makes an apple fall keeps the Moon around Earth and the planets around the Sun. Kepler’s three laws come straight out of Newton’s equations.</p>
+</div>
+<div class="box">
+<h3>The three laws in brief</h3>
+<p><span class="pill">1st</span> Orbits are <b>ellipses</b>, with the Sun at one focus.</p>
+<p><span class="pill">2nd</span> The radius vector sweeps <b>equal areas in equal times</b>: the planet is fastest at perihelion.</p>
+<p><span class="pill">3rd</span> <b>T² / a³</b> is the same for all planets: the farther away, the longer it takes.</p>
+</div>
+</div>
+<p class="more">Revise with a song: <a href="https://www.youtube.com/results?search_query=Kepler%27s+laws+song" target="_blank" rel="noopener">Kepler’s laws songs (YouTube search)</a></p>
+</div></section>
+
+<!-- 16 QUIZ 3 -->
+<section class="slide" data-sec="3 · Check"><div class="stars"></div><div class="in">
+<p class="eyebrow">Check · section 3</p>
+<h2>Quiz: Kepler’s laws</h2>
+<div class="quiz" data-quiz="q3"></div>
+</div></section>
+
+<!-- 17 SFIDA A SQUADRE -->
+<section class="slide" data-sec="Final challenge"><div class="stars"></div>
+<style>
+.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.team{background:var(--card);border-radius:20px;padding:.8em 1em;text-align:center}
+.team b{display:block;font-family:Sora,sans-serif;font-size:3em;color:var(--sun);font-variant-numeric:tabular-nums}
+.ch{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+.ch .qq{font-size:1.6em}
+.ans{font-size:1.3em;color:var(--ok);font-weight:800;min-height:1.6em}
+</style>
+<div class="in">
+<p class="eyebrow">Final team challenge</p>
+<h2>Team Sun vs Team Moon</h2>
+<div class="teams">
+<div class="team">Team Sun<b id="sA">0</b><button data-pt="A">+1 point</button></div>
+<div class="team">Team Moon<b id="sB">0</b><button data-pt="B">+1 point</button></div>
+</div>
+<div class="ch">
+<p class="soft" id="chN"></p>
+<p class="qq" id="chQ"></p>
+<p class="ans" id="chA" aria-live="polite"></p>
+<div class="row" style="justify-content:center"><button id="chR">Show the answer</button><button id="chX">Next question →</button><button id="chZ">Reset</button></div>
+</div>
+</div></section>
+
+<!-- 18 VIDEO -->
+<section class="slide" data-sec="Resources"><div class="stars"></div>
+<style>.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;flex:1;align-content:center}.vids a{display:block;background:var(--card);border-radius:20px;padding:1em 1.2em;text-decoration:none;color:var(--ink);border:2px solid transparent}.vids a:hover{border-color:var(--cy)}.vids span{color:var(--soft);display:block;font-size:.85em}</style>
+<div class="in">
+<p class="eyebrow">Find out more</p>
+<h2>Videos and resources</h2>
+<div class="vids">
+<a href="https://www.youtube.com/results?search_query=Kepler%27s+three+laws+explained" target="_blank" rel="noopener"><h3>Kepler’s three laws</h3><span>YouTube search · explainer videos</span></a>
+<a href="https://www.youtube.com/results?search_query=Crash+Course+Astronomy+Kepler" target="_blank" rel="noopener"><h3>Crash Course Astronomy</h3><span>YouTube search · Kepler and the planets</span></a>
+<a href="https://www.youtube.com/results?search_query=Kepler%27s+laws+song" target="_blank" rel="noopener"><h3>Kepler’s laws in a song</h3><span>YouTube search</span></a>
+<a href="https://science.nasa.gov/solar-system/" target="_blank" rel="noopener"><h3>Our Solar System</h3><span>NASA · facts and photos</span></a>
+<a href="https://www.eso.org/public/videos/solar-system-orbits-HEU/" target="_blank" rel="noopener"><h3>Orbits of the Solar System</h3><span>ESO · animation</span></a>
+<a href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener"><h3>NASA Eyes on the Solar System</h3><span>NASA · 3D simulator to explore</span></a>
+</div>
+</div></section>
+
+</div>
+<div class="prog" id="prog"></div>
+<nav class="bar" aria-label="Slide navigation">
+<button id="prev" aria-label="Previous slide">←</button>
+<span class="sec" id="secName"></span>
+<span class="num" id="num"></span>
+<button id="fs">Full screen</button>
+<button id="next" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=(x,d=2)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- DATI PIANETI ---------- */
+const P=[
+{n:'Mercury',k:'mercurio',a:.387,T:.241,d:4879,dist:'58 million km',anno:'88 days',rot:'59 days',sat:'0',tipo:'rocky',g:'radial-gradient(circle at 35% 30%,#d8d2ca,#9a938b 60%,#5e5852)',c:'#b9b2a8',cur:'It has almost no atmosphere: about 430 °C by day and about −180 °C at night.'},
+{n:'Venus',k:'venere',a:.723,T:.615,d:12104,dist:'108 million km',anno:'225 days',rot:'243 days (backwards!)',sat:'0',tipo:'rocky',g:'radial-gradient(circle at 35% 30%,#fff0c4,#e8c27a 55%,#a7783a)',c:'#e8c27a',cur:'The hottest planet (about 465 °C) because of a runaway greenhouse effect. Its day is longer than its year.'},
+{n:'Earth',k:'terra',a:1,T:1,d:12742,dist:'150 million km',anno:'365.25 days',rot:'23 h 56 min',sat:'1 (the Moon)',tipo:'rocky',g:'radial-gradient(circle at 35% 30%,#a6dcff,#2a6fc9 55%,#173f80)',c:'#3f8fe0',cur:'The only known planet with liquid water on its surface and with life.'},
+{n:'Mars',k:'marte',a:1.524,T:1.881,d:6779,dist:'228 million km',anno:'687 days',rot:'24 h 37 min',sat:'2 (Phobos and Deimos)',tipo:'rocky',g:'radial-gradient(circle at 35% 30%,#f2a07a,#c4512e 55%,#7a2a14)',c:'#d2603a',cur:'It has the tallest volcano in the Solar System, Olympus Mons: about 22 km, nearly three Everests.'},
+{n:'Jupiter',k:'giove',a:5.203,T:11.86,d:139820,dist:'778 million km',anno:'11.9 years',rot:'9 h 56 min',sat:'over 90',tipo:'gas giant',g:'repeating-linear-gradient(0deg,#d9b38c 0 9%,#a8724a 9% 15%,#ecd8b8 15% 24%)',c:'#d9b38c',cur:'The biggest planet: more than 1,300 Earths would fit inside. The Great Red Spot is a storm bigger than Earth.'},
+{n:'Saturn',k:'saturno',a:9.537,T:29.46,d:116460,dist:'1.4 billion km',anno:'29.5 years',rot:'10 h 33 min',sat:'over 270',tipo:'gas giant',g:'repeating-linear-gradient(0deg,#ecd9a2 0 10%,#c9ad72 10% 18%)',c:'#e0c98f',cur:'Its rings are made of billions of pieces of ice and rock. It is so light for its size that it would float in water.'},
+{n:'Uranus',k:'urano',a:19.19,T:84.01,d:50724,dist:'2.9 billion km',anno:'84 years',rot:'17 h 14 min',sat:'more than 25',tipo:'ice giant',g:'radial-gradient(circle at 35% 30%,#d8fbff,#8fd6df 55%,#4a9aa6)',c:'#9fe0e6',cur:'It spins “lying down”: its axis is tilted by almost 98°, like a rolling ball.'},
+{n:'Neptune',k:'nettuno',a:30.07,T:164.8,d:49244,dist:'4.5 billion km',anno:'165 years',rot:'16 h 6 min',sat:'16',tipo:'ice giant',g:'radial-gradient(circle at 35% 30%,#a9c1ff,#3d6be0 55%,#1f3a8f)',c:'#4f7cf0',cur:'It has the strongest winds in the Solar System, over 2,000 km/h.'}
+];
+const ball=(p,size)=>`<span class="pl" style="width:${size}px;height:${size}px;background:${p.g}${p.k==='saturno'?';box-shadow:0 0 0 '+Math.round(size*.12)+'px #0a0f24,0 0 0 '+Math.round(size*.2)+'px #cdb88a99':''};${p.k==='saturno'?'margin:'+Math.round(size*.22)+'px':''}"></span>`;
+
+/* ---------- NAVIGAZIONE ---------- */
+const deck=$('#deck'), slides=$$('.slide');
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'})};
+const upd=()=>{cur=Math.round(deck.scrollLeft/deck.clientWidth);$('#num').textContent=(cur+1)+' / '+slides.length;$('#secName').textContent=slides[cur].dataset.sec;$('#prog').style.width=((cur+1)/slides.length*100)+'%';try{location.hash!=='#s'+(cur+1)&&history.replaceState(null,'','#s'+(cur+1))}catch(e){}};
+deck.addEventListener('scroll',()=>{clearTimeout(upd.t);upd.t=setTimeout(upd,60)});
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('resize',()=>{deck.style.scrollBehavior='auto';deck.scrollLeft=cur*deck.clientWidth;deck.style.scrollBehavior=''});
+const h=parseInt((location.hash.match(/^#s(\d+)$/)||[])[1]);if(h){deck.style.scrollBehavior='auto';requestAnimationFrame(()=>{deck.scrollLeft=(h-1)*deck.clientWidth;deck.style.scrollBehavior='';upd()})}
+upd();
+
+/* ---------- MAPPA PIANETI ---------- */
+const map=$('#map'), card=$('#pcard');
+map.innerHTML=P.map((p,i)=>`<button data-i="${i}" aria-pressed="false">${ball(p,Math.round(18+Math.sqrt(p.d)*.22))}${p.n}</button>`).join('');
+const showP=i=>{const p=P[i];$$('#map button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+card.innerHTML=`<div class="big">${ball(p,150)}<img src="img/${p.k}.jpg" alt="The planet ${p.n}" onerror="this.remove()"></div><div><h3>${p.n} <span class="pill">${p.tipo}</span></h3><dl><dt>Average distance from the Sun</dt><dd>${p.dist} (${fmt(p.a,2)} AU)</dd><dt>Diameter</dt><dd>${p.d.toLocaleString('en-US')} km</dd><dt>Year (one orbit of the Sun)</dt><dd>${p.anno}</dd><dt>Day (rotation)</dt><dd>${p.rot}</dd><dt>Moons</dt><dd>${p.sat}</dd></dl><p>${p.cur}</p><p class="soft" style="font-size:13px;margin:0">Photo: NASA, via Wikimedia Commons</p></div>`};
+map.onclick=e=>{const b=e.target.closest('button');if(b)showP(+b.dataset.i)};
+showP(4);
+
+/* ---------- QUIZ ---------- */
+const Q={
+q1:[
+{q:'How many planets are there in the Solar System?',o:['7','8','9','10'],k:1,w:'There are 8. Since 2006 Pluto has been classified as a dwarf planet.'},
+{q:'Which is the hottest planet?',o:['Mercury','Mars','Venus','Jupiter'],k:2,w:'Venus: its thick carbon dioxide atmosphere creates a runaway greenhouse effect.'},
+{q:'Where is the main asteroid belt?',o:['Between Earth and Mars','Between Mars and Jupiter','Beyond Neptune','Between Venus and Earth'],k:1,w:'Between Mars and Jupiter. Beyond Neptune lies the Kuiper belt.'},
+{q:'Which planet has the Great Red Spot?',o:['Mars','Saturn','Jupiter','Neptune'],k:2,w:'Jupiter: it is a giant storm, bigger than Earth.'},
+{q:'How much of the Solar System’s mass is in the Sun?',o:['About 50%','About 75%','About 90%','More than 99%'],k:3,w:'More than 99%: everything else, planets included, is a tiny fraction.'}],
+q2:[
+{q:'In Ptolemy’s model, Earth stands still at the centre of the universe.',o:['True','False'],k:0,w:'True: it is the geocentric model.'},
+{q:'Copernicus published the heliocentric model in 1543.',o:['True','False'],k:0,w:'True: in his book “De revolutionibus orbium coelestium”.'},
+{q:'Galileo used a telescope to discover four moons of Jupiter.',o:['True','False'],k:0,w:'True: in 1610. Today they are called the Galilean moons: Io, Europa, Ganymede and Callisto.'},
+{q:'Kepler made all the observations behind his laws by himself.',o:['True','False'],k:1,w:'False: he used the extremely precise measurements collected for years by Tycho Brahe.'},
+{q:'The retrograde motion of Mars is the planet really moving backwards.',o:['True','False'],k:1,w:'False: it is a perspective effect, caused by Earth overtaking Mars.'}],
+q3:[
+{q:'What shape is a planet’s orbit?',o:['A circle with the Sun at the centre','An ellipse with the Sun at the centre','An ellipse with the Sun at one focus','A spiral'],k:2,w:'First law: an ellipse, with the Sun at one of the two foci.'},
+{q:'When does Earth move fastest along its orbit?',o:['At perihelion, in early January','At aphelion, in early July','It always moves at the same speed','In spring'],k:0,w:'Second law: closer to the Sun means faster. Earth reaches perihelion in early January.'},
+{q:'Are the seasons caused by the distance between Earth and the Sun?',o:['Yes, we are closer in summer','No, they are caused by the tilt of Earth’s axis','Yes, we are closer in winter','They depend on the Moon'],k:1,w:'No! In January we are closest to the Sun, yet it is winter in the northern hemisphere. The tilt of the axis is what matters.'},
+{q:'A planet 4 AU from the Sun: how long is its year?',o:['4 years','8 years','16 years','64 years'],k:1,w:'4³ = 64, so T² = 64, which means T = 8 years.'},
+{q:'According to the third law, a planet farther from the Sun…',o:['takes less time to complete an orbit','takes more time to complete an orbit','takes the same time','stops'],k:1,w:'The farther away, the longer its year: Neptune takes almost 165 years.'}]
+};
+$$('[data-quiz]').forEach(el=>{
+const qs=Q[el.dataset.quiz];let i=0,sc=0,done=false;
+const r=()=>{if(i>=qs.length){el.innerHTML=`<p class="qq">Score: ${sc} out of ${qs.length}</p><p class="lead">${sc===qs.length?'Perfect!':sc>=3?'Well done, review the ones you got wrong.':'Let’s go over the slides in this section together.'}</p><div class="qbar"><button class="rs">Try the quiz again</button></div>`;el.querySelector('.rs').onclick=()=>{i=0;sc=0;r()};return}
+const q=qs[i];done=false;
+el.innerHTML=`<div class="qbar"><span class="pill">Question ${i+1} of ${qs.length}</span><span class="sc">Points: ${sc}</span></div><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><div class="qbar"><button class="nx" hidden>Next →</button></div>`;
+el.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;done=true;const j=+b.dataset.j;
+el.querySelectorAll('.opts button')[q.k].classList.add('ok');if(j!==q.k)b.classList.add('ko');else sc++;
+el.querySelector('.why').innerHTML=(j===q.k?'<b style="color:var(--ok)">Correct!</b> ':'<b style="color:var(--ko)">Not quite.</b> ')+q.w;el.querySelector('.sc').textContent='Points: '+sc;const n=el.querySelector('.nx');n.hidden=false;n.onclick=()=>{i++;r()}};};
+r()});
+
+/* ---------- GIOCO ORDINE ---------- */
+let oNext=0,oErr=0;
+const oInit=()=>{oNext=0;oErr=0;$('#otrack').innerHTML='<div class="sun" aria-label="Sun"></div>';$('#omsg').textContent='';
+const s=P.map((p,i)=>i).sort(()=>Math.random()-.5);$('#ochips').innerHTML=s.map(i=>`<button data-i="${i}">${P[i].n}</button>`).join('')};
+$('#ochips').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if(+b.dataset.i===oNext){b.remove();$('#otrack').insertAdjacentHTML('beforeend',`<span class="placed">${P[oNext].n}</span>`);oNext++;
+if(oNext===8)$('#omsg').textContent=oErr===0?'Perfect, no mistakes!':`Finished with ${oErr} ${oErr===1?'mistake':'mistakes'}.`}
+else{oErr++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#omsg').textContent=`No, that’s not planet number ${oNext+1}. Mistakes: ${oErr}`}};
+$('#oreset').onclick=oInit;oInit();
+
+/* ---------- CANVAS ---------- */
+const anims={};
+const mk=(id,draw)=>{const c=$(id),x=c.getContext('2d');const o={c,x,W:0,H:0,draw};
+const ro=new ResizeObserver(()=>{const d=devicePixelRatio||1;o.W=c.clientWidth;o.H=c.clientHeight;c.width=o.W*d;c.height=o.H*d;x.setTransform(d,0,0,d,0,0);draw(o,0,true)});ro.observe(c);o.ro=ro;anims[id]=o;return o};
+const kep=(M,e)=>{let E=M;for(let k=0;k<10;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E};
+const dot=(x,X,Y,r,col,glow)=>{x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=col;if(glow){x.shadowColor=col;x.shadowBlur=glow}x.fill();x.shadowBlur=0};
+const lab=(x,t,X,Y,col='#b8c1e6',sz=15,al='left')=>{x.font=`700 ${sz}px Nunito,sans-serif`;x.fillStyle=col;x.textAlign=al;x.fillText(t,X,Y)};
+
+/* Geo vs elio */
+let geo=false;
+$('#geoBtn').onclick=e=>{geo=!geo;e.target.setAttribute('aria-pressed',geo);e.target.textContent=geo?'Back to the Sun-centred view':'Show the view from Earth';trail=[]};
+let trail=[];
+mk('#cGeo',(o,t)=>{const {x,W,H}=o;x.clearRect(0,0,W,H);const yrs=t/4;
+const E={x:Math.cos(2*Math.PI*yrs),y:Math.sin(2*Math.PI*yrs)},M={x:1.524*Math.cos(2*Math.PI*yrs/1.881+.6),y:1.524*Math.sin(2*Math.PI*yrs/1.881+.6)};
+const cx=W/2,cy=H/2;
+if(!geo){const s=Math.min(W,H)/2/1.7;
+x.strokeStyle='#5fd3e655';x.setLineDash([4,6]);[1,1.524].forEach(r=>{x.beginPath();x.arc(cx,cy,r*s,0,7);x.stroke()});x.setLineDash([]);
+dot(x,cx,cy,18,'#ffb43a',30);
+const ex=cx+E.x*s,ey=cy+E.y*s,mx=cx+M.x*s,my=cy+M.y*s;
+x.strokeStyle='#ffffff55';x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+(mx-ex)*3,ey+(my-ey)*3);x.stroke();
+dot(x,ex,ey,9,'#3f8fe0');dot(x,mx,my,7,'#d2603a');lab(x,'Earth',ex+12,ey-10);lab(x,'Mars',mx+12,my-10);lab(x,'Sun',cx,cy+38,'#ffb43a',15,'center')}
+else{const s=Math.min(W,H)/2/2.7;const r={x:M.x-E.x,y:M.y-E.y};trail.push(r);if(trail.length>420)trail.shift();
+x.strokeStyle='#d2603a';x.lineWidth=2;x.beginPath();trail.forEach((p,i)=>i?x.lineTo(cx+p.x*s,cy+p.y*s):x.moveTo(cx+p.x*s,cy+p.y*s));x.stroke();x.lineWidth=1;
+dot(x,cx,cy,11,'#3f8fe0');lab(x,'Earth',cx,cy+30,'#b8c1e6',15,'center');
+dot(x,cx-E.x*s,cy-E.y*s,14,'#ffb43a',24);lab(x,'Sun',cx-E.x*s+18,cy-E.y*s-12,'#ffb43a');
+dot(x,cx+r.x*s,cy+r.y*s,7,'#d2603a');lab(x,'Mars',cx+r.x*s+12,cy+r.y*s-10);
+lab(x,'The loops are retrograde motion',14,H-14,'#b8c1e6',14)}});
+
+/* Ellisse */
+let ecc=.2;
+const PRE=[['Circle',0],['Earth',.017],['Mercury',.206],['Pluto',.249],['Halley’s Comet',.967]];
+$('#eccP').innerHTML=PRE.map(p=>`<button data-e="${p[1]}">${p[0]}</button>`).join('');
+const setE=v=>{ecc=+v;$('#ecc').value=v;$('#eccV').textContent=fmt(ecc);const r=(1+ecc)/(1-ecc);
+$('#eccT').textContent=ecc<.001?'With eccentricity 0 the two foci coincide: it is a circle.':`At aphelion the planet is ${fmt(r,r<10?2:0)} times farther from the Sun than at perihelion.`;anims['#cEll'].draw(anims['#cEll'],0,true)};
+$('#eccP').onclick=e=>{const b=e.target.closest('button');if(b)setE(b.dataset.e)};
+$('#ecc').oninput=e=>setE(e.target.value);
+mk('#cEll',o=>{const {x,W,H}=o;x.clearRect(0,0,W,H);const b0=Math.sqrt(1-ecc*ecc);
+const a=Math.min(W*.44,H*.42/Math.max(b0,.25)),b=a*b0,c=a*ecc,cx=W/2,cy=H/2;
+x.strokeStyle='#5fd3e6';x.lineWidth=3;x.beginPath();x.ellipse(cx,cy,a,b,0,0,7);x.stroke();x.lineWidth=1;
+x.strokeStyle='#ffffff33';x.setLineDash([5,6]);x.beginPath();x.moveTo(cx-a,cy);x.lineTo(cx+a,cy);x.stroke();x.setLineDash([]);
+dot(x,cx+c,cy,16,'#ffb43a',28);lab(x,'Sun (focus)',cx+c,cy-26,'#ffb43a',15,'center');
+if(ecc>.02){x.strokeStyle='#b8c1e6';x.lineWidth=2;const fx=cx-c;x.beginPath();x.moveTo(fx-6,cy-6);x.lineTo(fx+6,cy+6);x.moveTo(fx+6,cy-6);x.lineTo(fx-6,cy+6);x.stroke();x.lineWidth=1;lab(x,'empty focus',fx,cy+26,'#b8c1e6',14,'center')}
+dot(x,cx+a,cy,8,'#3f8fe0');dot(x,cx-a,cy,8,'#3f8fe0');
+lab(x,'perihelion',cx+a-6,cy+(b<60?-60:32),'#eef1ff',16,'right');lab(x,'aphelion',cx-a+6,cy+(b<60?-60:32),'#eef1ff',16,'left')});
+setE(.2);
+
+/* Seconda legge */
+let e2=.6;
+$$('[data-e2]').forEach(b=>b.onclick=()=>{e2=+b.dataset.e2;$$('[data-e2]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
+mk('#cArea',(o,t)=>{const {x,W,H}=o;x.clearRect(0,0,W,H);const b0=Math.sqrt(1-e2*e2);
+const a=Math.min(W*.44,H*.44/b0),b=a*b0,c=a*e2,cx=W/2,cy=H/2,N=12;
+const pos=m=>{const E=kep(2*Math.PI*m,e2);return[cx+a*Math.cos(E),cy-b*Math.sin(E)]};
+for(let k=0;k<N;k++){x.beginPath();x.moveTo(cx+c,cy);for(let s=0;s<=16;s++){const p=pos((k+s/16)/N);x.lineTo(p[0],p[1])}x.closePath();x.fillStyle=k%2?'#5fd3e62e':'#ffb43a33';x.fill()}
+x.strokeStyle='#5fd3e6';x.lineWidth=2;x.beginPath();x.ellipse(cx,cy,a,b,0,0,7);x.stroke();x.lineWidth=1;
+const m=(t/8)%1,p=pos(m);
+x.strokeStyle='#eef1ff';x.lineWidth=2;x.beginPath();x.moveTo(cx+c,cy);x.lineTo(p[0],p[1]);x.stroke();x.lineWidth=1;
+dot(x,cx+c,cy,15,'#ffb43a',26);dot(x,p[0],p[1],10,'#3f8fe0',12);
+const r=Math.hypot(p[0]-cx-c,p[1]-cy)/a,v=Math.sqrt(2/r-1),vmin=Math.sqrt((1-e2)/(1+e2)),vmax=Math.sqrt((1+e2)/(1-e2));
+$('#spdBar').style.width=(15+85*(v-vmin)/(vmax-vmin))+'%';
+$('#spdT').textContent=v>1.15?'Near perihelion: fast!':v<.87?'Near aphelion: slow.':'Halfway.';
+lab(x,'12 slices, each swept in the same time',14,H-14,'#b8c1e6',14)});
+
+/* Terza legge: tabella e calcolatrice */
+$('#kTab').innerHTML=P.map(p=>`<tr><td>${p.n}</td><td>${fmt(p.a)}</td><td>${fmt(p.T)}</td><td>${fmt(p.T*p.T,1)}</td><td>${fmt(p.a**3,1)}</td><td class="k">${fmt(p.T*p.T/p.a**3)}</td></tr>`).join('');
+const aMap=v=>.3*Math.pow(50/.3,v/1000),aInv=a=>1000*Math.log(a/.3)/Math.log(50/.3);
+const setA=a=>{$('#aR').value=aInv(a);const T=a**1.5;$('#aV').textContent=fmt(a)+' AU';$('#tV').textContent=T<2?fmt(T*365.25,0)+' days':fmt(T,1)+' years'};
+$('#aR').oninput=e=>setA(aMap(+e.target.value));
+$('#aP').innerHTML=[...P.filter((p,i)=>[2,3,4,7].includes(i)).map(p=>[p.n,p.a]),['Pluto',39.48]].map(p=>`<button data-a="${p[1]}">${p[0]}</button>`).join('');
+$('#aP').onclick=e=>{const b=e.target.closest('button');if(b)setA(+b.dataset.a)};
+setA(1);
+
+/* Gara */
+let yrs=0,spd=.5,run=true;
+$('#spR').oninput=e=>{spd=+e.target.value;$('#spV').textContent=fmt(spd,1)+' years per second'};$('#spR').oninput({target:$('#spR')});
+$('#raceP').onclick=e=>{run=!run;e.target.textContent=run?'Pause':'Resume'};
+$('#raceR').onclick=()=>{yrs=0};
+mk('#cRace',o=>{const {x,W,H}=o;x.clearRect(0,0,W,H);const cx=W/2,cy=H/2,R=Math.min(W,H)/2-26;
+dot(x,cx,cy,12,'#ffb43a',22);
+P.forEach((p,i)=>{const r=R*(.2+.8*i/7),ang=-2*Math.PI*yrs/p.T;
+x.strokeStyle='#5fd3e633';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+x.strokeStyle='#ffffff22';x.beginPath();x.moveTo(cx+r,cy);x.lineTo(cx+r+8,cy);x.stroke();
+const X=cx+r*Math.cos(ang),Y=cy+r*Math.sin(ang);dot(x,X,Y,i>3?8:6,p.c);
+const laps=Math.floor(yrs/p.T);lab(x,p.n+(laps?` (${laps})`:''),X+10,Y-8,'#eef1ff',13)});
+$('#yrs').textContent=fmt(yrs,1)+' Earth years';});
+
+/* Loop: anima solo la slide visibile */
+const live={7:'#cGeo',11:'#cArea',13:'#cRace'};
+let last=performance.now(),T0=0;
+const loop=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;T0+=dt;
+const id=live[Math.round(deck.scrollLeft/deck.clientWidth)];
+if(id){if(id==='#cRace'&&run)yrs+=dt*spd;const o=anims[id];if(o.W)o.draw(o,T0)}
+requestAnimationFrame(loop)};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(loop);
+else Object.values(anims).forEach(o=>o.draw(o,1.3,true));
+
+/* ---------- SFIDA A SQUADRE ---------- */
+const CH=[
+['What is the point of an orbit closest to the Sun called?','Perihelion'],
+['Which is the largest planet in the Solar System?','Jupiter'],
+['Who collected the measurements that Kepler used?','Tycho Brahe'],
+['Why is Pluto no longer a planet?','Since 2006 it has been a dwarf planet: it has not “cleared” its orbit of other bodies'],
+['A planet 9 AU from the Sun: how long is its year?','27 years (9³ = 729, √729 = 27)'],
+['In which month is Earth fastest?','January, because it is at perihelion'],
+['Which planet spins “lying down”?','Uranus'],
+['Who explained why Kepler’s laws work?','Isaac Newton, with universal gravitation'],
+['How long does sunlight take to reach Earth?','About 8 minutes and 20 seconds'],
+['What was new about Galileo’s discovery of Jupiter’s moons?','They orbit Jupiter: not everything goes around Earth']];
+let ci=0,pts={A:0,B:0};
+const chR=()=>{$('#chN').textContent=`Question ${ci+1} of ${CH.length}`;$('#chQ').textContent=CH[ci][0];$('#chA').textContent='';$('#sA').textContent=pts.A;$('#sB').textContent=pts.B};
+$('#chR').onclick=()=>{$('#chA').textContent=CH[ci][1]};
+$('#chX').onclick=()=>{ci=(ci+1)%CH.length;chR()};
+$('#chZ').onclick=()=>{ci=0;pts={A:0,B:0};chR()};
+$$('[data-pt]').forEach(b=>b.onclick=()=>{pts[b.dataset.pt]++;chR();$('#chA').textContent=CH[ci][1]});
+chR();
+}
+</script>
+</body>
+</html>
